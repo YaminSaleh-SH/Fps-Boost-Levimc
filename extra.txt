@@ -1,0 +1,3 @@
+
+target_sources(${MOD_LIBRARY_NAME} PRIVATE src/fps_boost.cpp)
+target_link_libraries(${MOD_LIBRARY_NAME} PRIVATE EGL)
