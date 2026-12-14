@@ -1,0 +1,40 @@
+name: Build FPS Boost
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/checkout@v4
+        with:
+          repository: QYCottage/levilauncher-android-mod-template
+          path: t
+
+      - name: Install NDK
+        shell: pwsh
+        run: '& "$env:ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager.bat" "ndk;28.2.13676358"'
+
+      - name: Add my mod
+        shell: pwsh
+        run: |
+          $m = Get-Content mod.json -Raw | ConvertFrom-Json
+          Copy-Item fps_boost.cpp t/src/
+          $c = Get-Content t/CMakeLists.txt -Raw
+          $c = $c.Replace('Clange Me Mod', $m.name).Replace('clange_me', $m.id)
+          $c += Get-Content extra.txt -Raw
+          Set-Content t/CMakeLists.txt $c
+
+      - name: Build
+        shell: pwsh
+        working-directory: t
+        run: ./scripts/package.ps1 -Abi arm64-v8a
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FpsBoost
+          path: t/**/*.levipack
+          if-no-files-found: error
